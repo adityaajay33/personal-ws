@@ -19,6 +19,24 @@ export default function Portfolio() {
       </header>
 
       <section className={styles.projects} aria-label="Portfolio projects">
+        <article className={styles.project} aria-labelledby="enpd-title">
+          <Image
+            className={styles.animation}
+            src="/videos/enpd-deformables.gif"
+            alt="Side-by-side comparison of deformable simulation rollouts across clay, silicone, and cloth interactions"
+            width={1060}
+            height={328}
+            unoptimized
+          />
+          <div className={styles.caption}>
+            <h2 id="enpd-title" className={styles.title}>
+              Equivariant Neural Projective Dynamics (EN-PD)
+            </h2>
+            <p className={styles.description}>
+              Differentiable SE(3)-equivariant continuum simulator with recurrent material memory for elastic, plastic, and thin-shell deformables, achieving 2.2-2.7 mm 3D accuracy, 6.25x lower contact force error, and zero out-of-distribution blow-up using 125x fewer substeps than explicit SOTA baselines.
+            </p>
+          </div>
+        </article>
         <article className={styles.project} aria-labelledby="newton-title">
           <ProjectVideo />
           <div className={styles.caption}>
