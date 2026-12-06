@@ -1,0 +1,113 @@
+.blog {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px;
+}
+
+.title {
+  color: #111111;
+  font-size: clamp(1.5rem, 3vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.admin {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cat {
+  display: grid;
+  place-items: center;
+  min-width: 60px;
+  min-height: 60px;
+  padding: 8px;
+  color: #6b6b6b;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.cat pre {
+  margin: 0;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.cat:hover { color: #111111; }
+
+.cat:focus-visible {
+  outline: 2px solid #6b6b6b;
+  outline-offset: 2px;
+}
+
+.password {
+  width: min(200px, calc(100vw - 144px));
+  padding: 10px 12px;
+  border: 1px solid #dedede;
+  border-radius: 4px;
+  background: #f5f5f5;
+  color: #111111;
+  font: inherit;
+  font-size: 16px;
+}
+
+.password::placeholder { color: #6b6b6b; }
+.password:focus-visible { outline: 1px solid #6b6b6b; outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .blog { padding: 24px 20px; }
+  .admin { right: 20px; bottom: 20px; }
+}
+
+.wip {
+  margin-top: 16px;
+  color: #6b6b6b;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.passwordForm {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.password { border-radius: 4px 0 0 4px; }
+
+.submit {
+  border: 1px solid #dedede;
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  padding: 8px 10px;
+  background: transparent;
+  color: #6b6b6b;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.submit:hover { color: #111111; }
+.submit:focus-visible { outline: 2px solid #6b6b6b; outline-offset: 2px; }
+.submit:disabled { cursor: wait; }
+
+.error {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  color: #6b6b6b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  .password { width: min(200px, calc(100vw - 200px)); }
+}
