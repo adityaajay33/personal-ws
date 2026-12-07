@@ -70,3 +70,17 @@ test('concurrent new posts cannot overwrite each other', async () => {
   ]);
   assert.equal((await createBlogStore(storage).listPosts()).length, 2);
 });
+
+test('deleting hides only the selected post, keeps a copy, and rejects stale revisions', async () => {
+  const storage = memoryStorage();
+  const store = createBlogStore(storage);
+  const first = await store.savePost({ title: 'First', body: 'First body' });
+  const second = await store.savePost({ title: 'Second', body: 'Second body' });
+  await assert.rejects(store.deletePost({ ...first, revision: 'stale' }), BlogConflictError);
+  await store.deletePost(first);
+  assert.deepEqual((await store.listPosts()).map(post => post.id), [second.id]);
+  const deleted = (await storage.read()).posts.find(post => post.id === first.id);
+  assert.equal(deleted.body, first.body);
+  assert.ok(deleted.deletedAt);
+  await assert.rejects(store.savePost({ ...first, body: 'Must not resurrect' }), BlogValidationError);
+});

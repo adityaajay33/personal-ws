@@ -53,7 +53,6 @@ export default function AdminCat({ isAdmin, onAuthenticated, onSignOut }) {
               name="password"
               aria-label="Admin password"
               aria-describedby={error ? 'admin-error' : undefined}
-              placeholder="Password"
               autoComplete="off"
               spellCheck={false}
               disabled={isChecking}
@@ -61,9 +60,6 @@ export default function AdminCat({ isAdmin, onAuthenticated, onSignOut }) {
               maxLength={256}
               autoFocus
             />
-            <button className={styles.submit} type="submit" disabled={isChecking}>
-              {isChecking ? 'Checking…' : 'Enter'}
-            </button>
             {error && <p id="admin-error" className={styles.error} role="alert">{error}</p>}
           </form>
         )}

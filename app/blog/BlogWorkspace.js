@@ -134,6 +134,36 @@ export default function BlogWorkspace() {
     }
   }
 
+  async function deletePost(post) {
+    if (isSaving || !window.confirm(`Delete “${post.title}”?`)) return;
+    if (post.id === selectedId && !canLeave()) return;
+    setIsSaving(true);
+    setError('');
+    setStatus('');
+    try {
+      const response = await fetch('/api/blogs/', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: post.id, revision: post.revision }),
+      });
+      const result = await response.json();
+      if (response.status === 401) setIsAdmin(false);
+      if (!response.ok) throw new Error(result.error || 'Unable to delete. Please try again.');
+      const remaining = posts.filter(item => item.id !== post.id);
+      setPosts(remaining);
+      if (post.id === selectedId) {
+        const next = remaining[0];
+        setSelectedId(next?.id || null);
+        setDraft(next ? { ...next } : emptyDraft());
+        window.history.replaceState(null, '', window.location.pathname + (next ? '#' + next.id : ''));
+      }
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   function authenticate() {
     setIsAdmin(true);
     // Keep an unsaved draft if the session expired while writing.
@@ -158,13 +188,16 @@ export default function BlogWorkspace() {
       <h1 className={styles.title}>Blog</h1>
       {isAdmin && <div className={styles.actions}>
         <span className={styles.status} role="status">{status}</span>
-        <button type="button" onClick={newPost} disabled={isSaving || !loaded}>New blog</button>
+        <button type="button" onClick={newPost} disabled={isSaving || !loaded}>New</button>
         <button type="button" onClick={save} disabled={!canSave}>{isSaving ? 'Saving…' : 'Save'}</button>
       </div>}
     </header>
     <div className={styles.layout}>
       <nav className={styles.sidebar} aria-label="Blog posts">
-        {posts.map(post => <a key={post.id} className={post.id === selectedId ? styles.active : undefined} href={'#' + post.id} aria-current={post.id === selectedId ? 'page' : undefined} onClick={event => { event.preventDefault(); openPost(post); }}>{post.title}</a>)}
+        {posts.map(post => <div key={post.id} className={styles.postRow}>
+          <a className={post.id === selectedId ? styles.active : undefined} href={'#' + post.id} aria-current={post.id === selectedId ? 'page' : undefined} onClick={event => { event.preventDefault(); openPost(post); }}>{post.title}</a>
+          {isAdmin && <button className={styles.delete} type="button" aria-label={'Delete ' + post.title} disabled={isSaving} onClick={() => deletePost(post)}>Delete</button>}
+        </div>)}
       </nav>
       <div className={styles.reader}>
         {error && <p className={styles.error} role="alert">{error}</p>}

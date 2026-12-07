@@ -36,3 +36,24 @@ export async function POST(request) {
     return reply({ error: 'Unable to save. Your text is still here; please try again.' }, 503);
   }
 }
+
+export async function DELETE(request) {
+  if (!sameOrigin(request)) return reply({ error: 'Invalid request.' }, 403);
+  if (!isAdmin(request)) return reply({ error: 'Please sign in again.' }, 401);
+  let input;
+  try {
+    const body = await request.text();
+    if (body.length > 1024) return reply({ error: 'Invalid request.' }, 413);
+    input = JSON.parse(body);
+  } catch {
+    return reply({ error: 'Invalid post.' }, 400);
+  }
+  try {
+    await blogStore.deletePost(input);
+    return reply({ ok: true });
+  } catch (error) {
+    if (error instanceof BlogValidationError) return reply({ error: error.message }, 400);
+    if (error instanceof BlogConflictError) return reply({ error: error.message }, 409);
+    return reply({ error: 'Unable to delete. Please try again.' }, 503);
+  }
+}

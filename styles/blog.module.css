@@ -7,7 +7,7 @@
 }
 .header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 40px; }
 .title { font-size: clamp(1.5rem, 3vw, 2.75rem); font-weight: 700; line-height: 1.1; letter-spacing: -.04em; }
-.layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); gap: 64px; border-top: 1px solid #dedede; padding-top: 32px; }
+.layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); gap: 64px; padding-top: 32px; }
 .sidebar { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: thin; }
 .sidebar a { display: block; padding: 7px 0 7px 12px; margin-bottom: 4px; border-left: 2px solid transparent; color: #6b6b6b; font-size: 14px; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; }
 .sidebar a:hover { color: #111111; }
@@ -30,11 +30,7 @@
 .cat pre { margin: 0; font-family: inherit; font-size: 12px; line-height: 1.2; text-align: left; }
 .cat:hover { color: #111111; }
 .passwordForm { position: relative; display: flex; align-items: stretch; }
-.password { width: min(200px, calc(100vw - 200px)); padding: 10px 12px; border: 1px solid #dedede; border-radius: 4px 0 0 4px; background: #f5f5f5; color: #111111; font: inherit; font-size: 16px; }
-.password::placeholder { color: #6b6b6b; }
-.submit { border: 1px solid #dedede; border-left: 0; border-radius: 0 4px 4px 0; padding: 8px 10px; background: #f5f5f5; color: #6b6b6b; font: inherit; font-size: 14px; cursor: pointer; }
-.submit:hover { color: #111111; }
-.submit:disabled { cursor: wait; }
+.password { width: min(200px, calc(100vw - 144px)); padding: 10px 12px; border: 1px solid #dedede; border-radius: 4px; background: #f5f5f5; color: #111111; font: inherit; font-size: 16px; }
 .passwordForm .error { position: absolute; bottom: calc(100% + 8px); left: 0; margin: 0; font-size: 12px; }
 .blog :focus-visible { outline: 2px solid #6b6b6b; outline-offset: 4px; }
 .blog .writing:focus-visible { outline: none; }
@@ -48,3 +44,11 @@
   .sidebar:not(:empty) { padding-bottom: 24px; border-bottom: 1px solid #dedede; }
   .admin { right: 20px; bottom: 20px; }
 }
+.blog .password:focus-visible { outline: none; border-color: #888888; }
+.password::-webkit-credentials-auto-fill-button { visibility: hidden; display: none !important; pointer-events: none; }
+.password::-ms-reveal { display: none; }
+.postRow { display: flex; align-items: baseline; gap: 12px; }
+.postRow a { flex: 1; min-width: 0; }
+.delete { flex-shrink: 0; padding: 7px 0; border: 0; background: transparent; color: #6b6b6b; font: inherit; font-size: 12px; cursor: pointer; }
+.delete:hover { color: #111111; text-decoration: underline; text-underline-offset: .2em; }
+.delete:disabled { opacity: .4; cursor: default; }
