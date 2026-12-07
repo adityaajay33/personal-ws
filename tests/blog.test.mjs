@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createSession, verifySession, isAdmin, cookieHeader, sameOrigin } from '../lib/blog-session.mjs';
+import { createBlogStore, BlogConflictError, BlogValidationError } from '../lib/blog-store.mjs';
+
+process.env.BLOG_ADMIN_PASSWORD_HASH = 'test-session-signing-key';
+
+test('admin sessions reject forgery, expiry and password rotation', () => {
+  const token = createSession();
+  assert.equal(verifySession(token), true);
+  assert.equal(verifySession(token + 'x'), false);
+  assert.equal(verifySession(createSession(Date.now() - 9 * 60 * 60 * 1000)), false);
+  assert.equal(verifySession('not-a-session'), false);
+  const req = new Request('https://example.com', { headers: { cookie: `other=value; blog-admin=${token}` } });
+  assert.equal(isAdmin(req), true);
+  const cookie = cookieHeader(token, req);
+  assert.match(cookie, /HttpOnly/);
+  assert.match(cookie, /SameSite=Strict/);
+  assert.match(cookie, /; Secure/);
+  assert.match(cookieHeader('', req, true), /Max-Age=0/);
+  process.env.BLOG_ADMIN_PASSWORD_HASH = 'rotated';
+  assert.equal(isAdmin(req), false);
+  process.env.BLOG_ADMIN_PASSWORD_HASH = 'test-session-signing-key';
+});
+
+test('write requests require the website origin', () => {
+  const request = origin => new Request('https://example.com/api/blogs/', { headers: { host: 'example.com', ...(origin ? { origin } : {}) } });
+  assert.equal(sameOrigin(request('https://example.com')), true);
+  assert.equal(sameOrigin(request('https://attacker.example')), false);
+  assert.equal(sameOrigin(request('invalid')), false);
+  assert.equal(sameOrigin(request()), false);
+});
+
+function memoryStorage() {
+  let posts = [], version = 0;
+  return {
+    async read() { return { posts: structuredClone(posts), etag: String(version) }; },
+    async write(next, etag) {
+      if (etag !== String(version)) throw new BlogConflictError();
+      posts = structuredClone(next);
+      version++;
+    },
+    isConflict: error => error instanceof BlogConflictError,
+  };
+}
+
+test('saved posts persist across store instances; edits preserve order and line breaks', async () => {
+  const storage = memoryStorage();
+  const store = createBlogStore(storage);
+  const older = await store.savePost({ title: 'First', body: 'Paragraph one.\n\nParagraph two.\n  indentation' });
+  await new Promise(resolve => setTimeout(resolve, 5));
+  const newer = await store.savePost({ title: 'Second', body: 'Newer post' });
+  const reopened = createBlogStore(storage);
+  assert.deepEqual((await reopened.listPosts()).map(post => post.id), [newer.id, older.id]);
+  const edited = await reopened.savePost({ ...older, title: 'First, edited' });
+  assert.equal(edited.createdAt, older.createdAt);
+  assert.equal(edited.body, older.body);
+  assert.deepEqual((await reopened.listPosts()).map(post => post.id), [newer.id, older.id]);
+  await assert.rejects(reopened.savePost({ ...older, body: 'Stale edit' }), BlogConflictError);
+  await assert.rejects(reopened.savePost({ title: '', body: 'No title' }), BlogValidationError);
+  await assert.rejects(reopened.savePost({ title: 'No body', body: '  ' }), BlogValidationError);
+  await assert.rejects(reopened.savePost({ title: 'Too long', body: 'a'.repeat(100001) }), BlogValidationError);
+});
+
+test('concurrent new posts cannot overwrite each other', async () => {
+  const storage = memoryStorage();
+  await Promise.all([
+    createBlogStore(storage).savePost({ title: 'A', body: 'A body' }),
+    createBlogStore(storage).savePost({ title: 'B', body: 'B body' }),
+  ]);
+  assert.equal((await createBlogStore(storage).listPosts()).length, 2);
+});

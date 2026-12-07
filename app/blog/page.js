@@ -1,5 +1,4 @@
-import AdminCat from './AdminCat';
-import styles from '../../styles/blog.module.css';
+import BlogWorkspace from './BlogWorkspace';
 
 export const metadata = {
   title: 'Blog | Aditya Ajay',
@@ -8,10 +7,5 @@ export const metadata = {
 };
 
 export default function Blog() {
-  return (
-    <main className={styles.blog}>
-      <h1 className={styles.title}>Blog</h1>
-      <AdminCat />
-    </main>
-  );
+  return <BlogWorkspace />;
 }

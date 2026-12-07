@@ -1,3 +1,4 @@
+import { createSession, cookieHeader, isAdmin, sameOrigin } from '../../../lib/blog-session.mjs';
 import { scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
@@ -13,17 +14,12 @@ function reply(status, ok = false) {
 }
 
 export async function POST(request) {
-  const origin = request.headers.get('origin');
-  try {
-    if (origin && new URL(origin).host !== request.headers.get('host')) return reply(403);
-  } catch {
-    return reply(403);
-  }
+  if (!sameOrigin(request)) return reply(403);
 
   const verifier = process.env.BLOG_ADMIN_PASSWORD_HASH;
   if (!verifier) return reply(503);
 
-  // This per-instance limit is an additional guard; no authentication session is created yet.
+  // An additional per-instance guard against repeated password guesses.
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local';
   const now = Date.now();
   for (const [key, value] of attempts) {
@@ -55,5 +51,18 @@ export async function POST(request) {
   const actual = await deriveKey(password, salt, expected.length);
   if (!timingSafeEqual(actual, expected)) return reply(401);
   attempts.delete(ip);
-  return reply(200, true);
+  const response = reply(200, true);
+  response.headers.set('Set-Cookie', cookieHeader(createSession(), request));
+  return response;
+}
+
+export async function GET(request) {
+  return reply(isAdmin(request) ? 200 : 401, isAdmin(request));
+}
+
+export async function DELETE(request) {
+  if (!sameOrigin(request)) return reply(403);
+  const response = reply(200, true);
+  response.headers.set('Set-Cookie', cookieHeader('', request, true));
+  return response;
 }

@@ -7,9 +7,8 @@ const cat = String.raw` /\_/\
 ( o.o )
  > ^ <`;
 
-export default function AdminCat() {
+export default function AdminCat({ isAdmin, onAuthenticated, onSignOut }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isVerified, setIsVerified] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState('');
 
@@ -30,7 +29,7 @@ export default function AdminCat() {
       });
       input.value = '';
       if (response.ok) {
-        setIsVerified(true);
+        onAuthenticated();
         setIsOpen(false);
       } else {
         setError(response.status === 401 ? 'Incorrect password.' : 'Please try again later.');
@@ -45,7 +44,6 @@ export default function AdminCat() {
 
   return (
     <>
-      {isVerified && <p className={styles.wip} role="status">WIP</p>}
       <div className={styles.admin}>
         {isOpen && (
           <form id="admin-password" className={styles.passwordForm} onSubmit={checkPassword}>
@@ -72,10 +70,11 @@ export default function AdminCat() {
         <button
           className={styles.cat}
           type="button"
-          aria-label={isOpen ? 'Close admin password field' : 'Open admin password field'}
+          aria-label={isAdmin ? 'Sign out of admin mode' : isOpen ? 'Close admin password field' : 'Open admin password field'}
+          title={isAdmin ? 'Sign out' : undefined}
           aria-expanded={isOpen}
           aria-controls={isOpen ? 'admin-password' : undefined}
-          onClick={() => { setIsOpen(!isOpen); setError(''); }}
+          onClick={() => { if (isAdmin) onSignOut(); else setIsOpen(!isOpen); setError(''); }}
         >
           <pre aria-hidden="true">{cat}</pre>
         </button>
