@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSession, verifySession, isAdmin, cookieHeader, sameOrigin } from '../lib/blog-session.mjs';
-import { createBlogStore, BlogConflictError, BlogValidationError } from '../lib/blog-store.mjs';
+import { createBlobStorage, createBlogStore, BlogConflictError, BlogValidationError } from '../lib/blog-store.mjs';
 
 process.env.BLOG_ADMIN_PASSWORD_HASH = 'test-session-signing-key';
 
@@ -83,4 +83,35 @@ test('deleting hides only the selected post, keeps a copy, and rejects stale rev
   assert.equal(deleted.body, first.body);
   assert.ok(deleted.deletedAt);
   await assert.rejects(store.savePost({ ...first, body: 'Must not resurrect' }), BlogValidationError);
+});
+
+
+test('Blob saves and deletes use the strong storage ETag when GET returns a weak tag', async () => {
+  let posts = [], version = 1;
+  const adapter = createBlobStorage({
+    async get() { return { stream: new Response(JSON.stringify(posts)).body, blob: { etag: `W/"v${version}"` } }; },
+    async head() { return { etag: `"v${version}"` }; },
+    async put(path, body, options) {
+      assert.equal(options.ifMatch, `"v${version}"`);
+      assert.equal(options.allowOverwrite, true);
+      posts = JSON.parse(body);
+      version++;
+    },
+  });
+  const store = createBlogStore(adapter);
+  const post = await store.savePost({ title: 'Strong version', body: 'Preserved text' });
+  const edited = await store.savePost({ ...post, body: 'Edited text' });
+  await store.deletePost(edited);
+  assert.equal(posts[0].body, 'Edited text');
+  assert.ok(posts[0].deletedAt);
+});
+
+test('Blob reads retry if content changes before the strong ETag is fetched', async () => {
+  let reads = 0;
+  const adapter = createBlobStorage({
+    async get() { reads++; return { stream: new Response(JSON.stringify([{ title: `Version ${reads}` }])).body, blob: { etag: `W/"v${reads}"` } }; },
+    async head() { return { etag: '"v2"' }; },
+  });
+  assert.deepEqual(await adapter.read(), { posts: [{ title: 'Version 2' }], etag: '"v2"' });
+  assert.equal(reads, 2);
 });
