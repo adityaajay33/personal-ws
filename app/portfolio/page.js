@@ -23,9 +23,9 @@ export default function Portfolio() {
           <Image
             className={styles.animation}
             src="/videos/enpd-deformables.gif"
-            alt="Side-by-side comparison of deformable simulation rollouts across clay, silicone, and cloth interactions"
-            width={1060}
-            height={328}
+            alt="Side-by-side comparison of real sponge manipulation against EN-PD (MLP, No SC) and EN-PD (GRU + Self-Collision) simulation rollouts"
+            width={860}
+            height={264}
             unoptimized
           />
           <div className={styles.caption}>
