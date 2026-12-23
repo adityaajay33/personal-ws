@@ -23,9 +23,9 @@ export default function Portfolio() {
           <Image
             className={styles.animation}
             src="/videos/enpd-deformables.gif"
-            alt="Side-by-side comparison of real sponge manipulation against EN-PD (MLP, No SC) and EN-PD (GRU + Self-Collision) simulation rollouts"
-            width={860}
-            height={264}
+            alt="Side-by-side comparison of EN-PD deformable simulation across real sponge, 1D cable, elasto-plastic clay, and hyperelastic silicone"
+            width={960}
+            height={298}
             unoptimized
           />
           <div className={styles.caption}>
