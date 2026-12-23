@@ -25,7 +25,7 @@ export default function Portfolio() {
             src="/videos/enpd-deformables.gif"
             alt="Side-by-side comparison of EN-PD deformable simulation across real sponge, 1D cable, elasto-plastic clay, and hyperelastic silicone"
             width={960}
-            height={298}
+            height={260}
             unoptimized
           />
           <div className={styles.caption}>
